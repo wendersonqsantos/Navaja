@@ -6,6 +6,7 @@
 
 Cardápio de serviços, escolha de barbeiro, dia e horário, e pagamento por Pix ou cartão.
 
+![CI](https://github.com/wendersonqsantos/Navaja/actions/workflows/ci.yml/badge.svg)
 ![Status](https://img.shields.io/badge/status-em_desenvolvimento-F59E0B?style=for-the-badge)
 ![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-512BD4?style=for-the-badge&logo=csharp&logoColor=white)
