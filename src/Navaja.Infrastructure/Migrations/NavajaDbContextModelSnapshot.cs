@@ -8,7 +8,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Navaja.Infrastructure.Migrations;
+namespace Navaja.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(NavajaDbContext))]
 partial class NavajaDbContextModelSnapshot : ModelSnapshot
@@ -16,7 +16,7 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219143223_Inicial";
+    public override string LastMigrationId => "20261219195441_TesteModeloCodigo";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -114,6 +114,9 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
+                b.Property<bool>("Ativo")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("Email")
                     .HasColumnType("text");
 
@@ -127,11 +130,74 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
 
+                b.Property<bool>("TelefoneVerificado")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("VersaoTelefone")
+                    .HasColumnType("integer");
+
                 b.HasKey("Id");
 
                 b.HasIndex("Telefone");
 
                 b.ToTable("Clientes");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.CodigoVerificacao", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Canal")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid>("ClienteId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("CodigoHash")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)");
+
+                b.Property<DateTime>("CriadoEm")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("ExpiraEm")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("Invalidado")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Telefone")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("Tentativas")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UltimoEnvioEm")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("Utilizado")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime?>("UtilizadoEm")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("VersaoTelefone")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Telefone");
+
+                b.HasIndex("ClienteId", "CriadoEm");
+
+                b.ToTable("CodigosVerificacao");
             });
 
         modelBuilder.Entity("Navaja.Domain.HorarioTrabalho", b =>
@@ -275,6 +341,17 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Barbeiro");
 
                 b.Navigation("Servico");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.CodigoVerificacao", b =>
+            {
+                b.HasOne("Navaja.Domain.Cliente", "Cliente")
+                    .WithMany()
+                    .HasForeignKey("ClienteId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Cliente");
             });
 
         modelBuilder.Entity("Navaja.Domain.HorarioTrabalho", b =>

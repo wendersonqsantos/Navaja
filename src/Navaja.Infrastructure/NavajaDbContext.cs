@@ -12,9 +12,12 @@ public class NavajaDbContext(DbContextOptions<NavajaDbContext> options) : DbCont
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Agendamento> Agendamentos => Set<Agendamento>();
     public DbSet<Pagamento> Pagamentos => Set<Pagamento>();
+    public DbSet<CodigoVerificacao> CodigosVerificacao
+    => Set<CodigoVerificacao>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        
         b.Entity<Servico>(e =>
         {
             e.Property(x => x.Nome).HasMaxLength(100).IsRequired();
@@ -53,5 +56,33 @@ public class NavajaDbContext(DbContextOptions<NavajaDbContext> options) : DbCont
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.MercadoPagoId);
         });
+        b.Entity<CodigoVerificacao>(e =>
+        {
+            e.Property(x => x.Telefone)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            e.Property(x => x.CodigoHash)
+                .HasMaxLength(512)
+                .IsRequired();
+
+            e.Property(x => x.Canal)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+
+            e.Property(x => x.CriadoEm).IsRequired();
+            e.Property(x => x.ExpiraEm).IsRequired();
+
+            e.HasOne(x => x.Cliente)
+                .WithMany()
+                .HasForeignKey(x => x.ClienteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => new { x.ClienteId, x.CriadoEm });
+
+            e.HasIndex(x => x.Telefone);
+        });
+
     }
 }
