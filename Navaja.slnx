@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Navaja.Api/Navaja.Api.csproj" />
+    <Project Path="src/Navaja.Domain/Navaja.Domain.csproj" />
+    <Project Path="src/Navaja.Infrastructure/Navaja.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Navaja.Tests/Navaja.Tests.csproj" />
+  </Folder>
+</Solution>
