@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: navaja-db
+    environment:
+      POSTGRES_USER: navaja
+      POSTGRES_PASSWORD: navaja123
+      POSTGRES_DB: navaja
+    ports:
+     - "5433:5432"
+    volumes:
+      - navaja-data:/var/lib/postgresql/data
+
+volumes:
+  navaja-data:

@@ -3,8 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>b6c2a4aa-0372-4bd3-a18e-59583080a48e</UserSecretsId>
+    <ImplicitUsings>disable</ImplicitUsings>
+	  <ImplicitUsings>disable</ImplicitUsings> <UserSecretsId>b6c2a4aa-0372-4bd3-a18e-59583080a48e</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +22,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Navaja.Domain\Navaja.Domain.csproj" />
     <ProjectReference Include="..\Navaja.Infrastructure\Navaja.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\" />
   </ItemGroup>
 
 </Project>
