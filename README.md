@@ -21,6 +21,9 @@ Cardápio de serviços, escolha de barbeiro, dia e horário, e pagamento por Pix
 
 O Navaja resolve a rotina de agenda de uma barbearia: o cliente escolhe o serviço, o barbeiro e o horário livre, e confirma o agendamento pagando um sinal. A API cuida de horários, conflitos de agenda e pagamentos.
 
+📄 [Modelo do sistema](docs/modelo-do-sistema.md) — visão completa do produto, regras e planejamento de entregas.
+🗂️ [Modelo de dados](docs/modelo-de-dados.md) — entidades, diagramas e decisões de modelagem.
+
 ## ✨ Funcionalidades
 
 | Funcionalidade | Status |
