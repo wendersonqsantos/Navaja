@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Aplicacao/">
+    <Project Path="src/Navaja.Application/Navaja.Application.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Navaja.Api/Navaja.Api.csproj" />
     <Project Path="src/Navaja.Domain/Navaja.Domain.csproj" />
