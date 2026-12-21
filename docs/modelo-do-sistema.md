@@ -2,7 +2,9 @@
 
 **Sistema de agendamento, pagamento e fidelidade para barbearias**
 
-Versão 1.0 · Dezembro de 2026
+Versão 1.1 · Dezembro de 2026
+
+> **Nota da versão 1.1 (21/12/2026):** a estrutura atual do código (commit `8a244fa` — “Implementa estrutura de barbearias, vínculos e bloqueios de horário”), mesmo fugindo um pouco do desenho inicial deste documento, foi pensada para atender demandas futuras. Esta atualização registra essas relações novas sem mudar as regras já decididas. Em especial, entra o **HistoricoVinculo**: se o cliente ficar inativo, o histórico do vínculo com a barbearia — visitas, fidelidade e crédito — é preservado, para nada do que ele já construiu se perder se ele voltar.
 
 ## 1. Visão geral
 
@@ -61,6 +63,8 @@ A carteira do cliente reúne, em um só lugar:
 - o saldo de crédito em cada barbearia.
 
 Privacidade entre barbearias: o perfil básico do cliente é compartilhado, mas o histórico não. Cada barbearia enxerga somente o vínculo que tem com o cliente, nunca o que ele fez em outra.
+
+Inatividade sem perda: se o cliente ficar um tempo sem frequentar a barbearia, o vínculo não é apagado nem zerado. O **HistoricoVinculo** preserva o histórico daquele relacionamento durante a inatividade — visitas, cartão de fidelidade e saldo de crédito — para que, se o cliente voltar, ele continue de onde parou. Os detalhes de quando um vínculo é considerado inativo e por quanto tempo o histórico é preservado ficam **a definir por Wenderson**.
 
 ## 7. Agenda e regras de agendamento
 
@@ -136,6 +140,7 @@ Os carimbos valem somente na barbearia onde foram ganhos.
 | CodigoVerificacao | Códigos enviados por WhatsApp ou e-mail para confirmar identidade. |
 | Barbearia | Dona de barbeiros, serviços, horários, agendamentos e regras. |
 | Vinculo | Relação entre cliente e barbearia; guarda o histórico daquele espaço. |
+| HistoricoVinculo | Preserva o histórico do vínculo durante a inatividade do cliente, sem perder visitas, fidelidade e crédito já acumulados. |
 | Barbeiro | Profissional de uma barbearia. |
 | Servico | Item do cardápio, com preço e duração. |
 | BarbeiroServico | Quais serviços cada barbeiro realiza. |
