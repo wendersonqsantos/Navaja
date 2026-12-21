@@ -2,6 +2,6 @@
 
 public enum CanalVerificacao
 {
-    WhatsApp,
-    SMS
+    WhatsApp = 1,
+    SMS = 2
 }

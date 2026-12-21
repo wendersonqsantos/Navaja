@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Navaja.Domain\Navaja.Domain.csproj" />
     <ProjectReference Include="..\Navaja.Infrastructure\Navaja.Infrastructure.csproj" />
+    <ProjectReference Include="..\Navaja.Application\Navaja.Application.csproj" />
   </ItemGroup>
 
 </Project>
