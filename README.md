@@ -30,7 +30,7 @@ O Navaja resolve a rotina de agenda de uma barbearia: o cliente escolhe o servi�
 | --- | :---: |
 | Estrutura da solution e banco com Docker | ✅ |
 | Modelo de dados e migration inicial | ✅ |
-| Cardápio de serviços (preço e duração) | 🚧 |
+| Cardápio de serviços (CRUD com preço e duração, salvo no PostgreSQL) | ✅ |
 | Cadastro de barbeiros e horários de trabalho | ⏳ |
 | Consulta de horários livres | ⏳ |
 | Agendamento com bloqueio de horários ocupados | ⏳ |
@@ -41,15 +41,18 @@ O Navaja resolve a rotina de agenda de uma barbearia: o cliente escolhe o servi�
 
 ✅ pronto · 🚧 em andamento · ⏳ planejado
 
+> O CRUD de serviços já funciona de ponta a ponta, mas ainda faltam testes de verdade para ele: hoje há apenas 1 teste, vazio, então os testes automatizados estão no começo e ainda não provam o comportamento do sistema.
+
 ## 🧰 Stack
 
 | Camada | Tecnologia |
 | --- | --- |
 | API | ASP.NET Core Web API |
 | Dados | Entity Framework Core + PostgreSQL |
-| Pagamento | Mercado Pago |
-| Mensageria | WhatsApp (API oficial) e e-mail |
-| Infra | Docker, GitHub Actions e Render |
+| Pagamento (planejado, sem integração ainda) | Mercado Pago |
+| Mensageria (planejado, sem integração ainda) | WhatsApp (API oficial) e e-mail |
+| Infra | Docker e GitHub Actions |
+| Hospedagem (planejado, sem deploy ainda) | Render |
 | Front-end (planejado) | React + TypeScript |
 
 ## 🗂️ Estrutura
@@ -60,19 +63,27 @@ src/
 ├── Navaja.Domain           entidades e enums
 └── Navaja.Infrastructure   EF Core e integrações
 tests/
-└── Navaja.Tests            testes automatizados
+└── Navaja.Tests            testes (no começo: 1 teste vazio por enquanto)
 ```
 
 ## 🧬 Modelo de dados
 
+Diagrama resumido do modelo atual (versão 1.1, com `HistoricoVinculo`). O modelo completo, com fidelidade, crédito e recorrência, está em [docs/modelo-de-dados.md](docs/modelo-de-dados.md). Note que o agendamento aponta para o **vínculo** cliente-barbearia, não direto para o cliente.
+
 ```mermaid
 erDiagram
-    SERVICO ||--o{ BARBEIRO_SERVICO : oferece
+    CLIENTE ||--o{ VINCULO : tem
+    BARBEARIA ||--o{ VINCULO : atende
+    VINCULO ||--o{ HISTORICO_VINCULO : preserva
+    BARBEARIA ||--o{ BARBEIRO : emprega
+    BARBEARIA ||--o{ SERVICO : oferece
     BARBEIRO ||--o{ BARBEIRO_SERVICO : atende
-    BARBEIRO ||--o{ HORARIO_TRABALHO : possui
-    CLIENTE ||--o{ AGENDAMENTO : faz
+    SERVICO ||--o{ BARBEIRO_SERVICO : vinculado
+    BARBEIRO ||--o{ HORARIO_TRABALHO : define
+    BARBEIRO ||--o{ BLOQUEIO_HORARIO : bloqueia
+    VINCULO ||--o{ AGENDAMENTO : realiza
     BARBEIRO ||--o{ AGENDAMENTO : recebe
-    SERVICO ||--o{ AGENDAMENTO : contem
+    SERVICO ||--o{ AGENDAMENTO : contratado
     AGENDAMENTO ||--o{ PAGAMENTO : gera
 ```
 
@@ -117,7 +128,7 @@ dotnet ef database update --project src/Navaja.Infrastructure --startup-project 
 dotnet run --project src/Navaja.Api
 ```
 
-A documentação interativa da API fica em `/scalar`.
+Em desenvolvimento, o documento OpenAPI fica em `/openapi/v1.json` (é o que o código expõe hoje, via `MapOpenApi`). Ainda não há interface interativa de documentação.
 
 ## 🔐 Segurança
 
@@ -127,7 +138,7 @@ Chaves do Mercado Pago, tokens do WhatsApp e senhas de produção **nunca** vão
 
 - [x] Estrutura inicial e banco com Docker
 - [x] Entidades, DbContext e migration
-- [ ] CRUD de serviços
+- [x] CRUD de serviços (funcionando; faltam testes de verdade)
 - [ ] Barbeiros, serviços atendidos e horários de trabalho
 - [ ] Horários livres e agendamento
 - [ ] Mercado Pago com webhooks
