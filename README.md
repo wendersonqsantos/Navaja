@@ -19,7 +19,7 @@ Cardápio de serviços, escolha de barbeiro, dia e horário, e pagamento por Pix
 
 ## 💡 Sobre
 
-O Navaja resolve a rotina de agenda de uma barbearia: o cliente escolhe o serviço, o barbeiro e o horário livre, e confirma o agendamento pagando um sinal. A API cuida de horários, conflitos de agenda e pagamentos.
+O Navaja resolve a rotina de agenda de uma barbearia: o cliente escolhe o serviço, o barbeiro e o horário livre, e confirma o agendamento pagando um sinal. A API já gerencia o cardápio de serviços; agendamento e pagamento estão planejados.
 
 📄 [Modelo do sistema](docs/modelo-do-sistema.md) — visão completa do produto, regras e planejamento de entregas.
 🗂️ [Modelo de dados](docs/modelo-de-dados.md) — entidades, diagramas e decisões de modelagem.
@@ -31,6 +31,8 @@ O Navaja resolve a rotina de agenda de uma barbearia: o cliente escolhe o servi�
 | Estrutura da solution e banco com Docker | ✅ |
 | Modelo de dados e migration inicial | ✅ |
 | Cardápio de serviços (CRUD com preço e duração, salvo no PostgreSQL) | ✅ |
+| Testes automatizados do CRUD de serviços (xUnit, no CI) | ✅ |
+| Documentação interativa da API com Scalar | ✅ |
 | Cadastro de barbeiros e horários de trabalho | ⏳ |
 | Consulta de horários livres | ⏳ |
 | Agendamento com bloqueio de horários ocupados | ⏳ |
@@ -41,7 +43,7 @@ O Navaja resolve a rotina de agenda de uma barbearia: o cliente escolhe o servi�
 
 ✅ pronto · 🚧 em andamento · ⏳ planejado
 
-> O CRUD de serviços já funciona de ponta a ponta, mas ainda faltam testes de verdade para ele: hoje há apenas 1 teste, vazio, então os testes automatizados estão no começo e ainda não provam o comportamento do sistema.
+> O CRUD de serviços já funciona de ponta a ponta e tem **10 testes automatizados com xUnit**: validações de nome vazio, preço negativo e duração zero, e o fluxo de criar, buscar, listar somente ativos, atualizar, desativar e tratar id inexistente. O CI no GitHub Actions roda os testes a cada push e pull request.
 
 ## 🧰 Stack
 
@@ -63,7 +65,7 @@ src/
 ├── Navaja.Domain           entidades e enums
 └── Navaja.Infrastructure   EF Core e integrações
 tests/
-└── Navaja.Tests            testes (no começo: 1 teste vazio por enquanto)
+└── Navaja.Tests            testes automatizados do CRUD de serviços (xUnit)
 ```
 
 ## 🧬 Modelo de dados
@@ -128,7 +130,7 @@ dotnet ef database update --project src/Navaja.Infrastructure --startup-project 
 dotnet run --project src/Navaja.Api
 ```
 
-Em desenvolvimento, o documento OpenAPI fica em `/openapi/v1.json` (é o que o código expõe hoje, via `MapOpenApi`). Ainda não há interface interativa de documentação.
+Em desenvolvimento, a documentação interativa com Scalar abre em `/scalar/v1` e o documento OpenAPI fica em `/openapi/v1.json`.
 
 ## 🔐 Segurança
 
@@ -138,7 +140,9 @@ Chaves do Mercado Pago, tokens do WhatsApp e senhas de produção **nunca** vão
 
 - [x] Estrutura inicial e banco com Docker
 - [x] Entidades, DbContext e migration
-- [x] CRUD de serviços (funcionando; faltam testes de verdade)
+- [x] CRUD de serviços (funcionando, salvo no PostgreSQL)
+- [x] Testes automatizados do CRUD de serviços (10 testes xUnit, rodando no CI)
+- [x] Documentação interativa da API com Scalar
 - [ ] Barbeiros, serviços atendidos e horários de trabalho
 - [ ] Horários livres e agendamento
 - [ ] Mercado Pago com webhooks

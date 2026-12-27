@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Navaja.Api\Navaja.Api.csproj" />
     <ProjectReference Include="..\..\src\Navaja.Domain\Navaja.Domain.csproj" />
     <ProjectReference Include="..\..\src\Navaja.Infrastructure\Navaja.Infrastructure.csproj" />
   </ItemGroup>
