@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Navaja.Api.Dtos;
@@ -13,6 +14,9 @@ public class ServicoRequest
 
     [Range(5, 480)]
     public int DuracaoMinutos { get; init; }
+
+    [Required]
+    public Guid BarbeariaId { get; init; }
 }
 
 public class ServicoResponse

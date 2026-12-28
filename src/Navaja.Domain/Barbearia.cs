@@ -10,6 +10,9 @@ public class Barbearia
     public int PrazoCancelamentoHoras { get; private set; } = 24;
 
     public int ValidadeCreditoDias { get; private set; } = 60;
+    public List<Barbeiro> Barbeiros { get; private set; } = [];
+
+    public List<Servico> Servicos { get; private set; } = [];
 
     private Barbearia() { }
 

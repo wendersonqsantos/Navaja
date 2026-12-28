@@ -16,7 +16,7 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219195441_TesteModeloCodigo";
+    public override string LastMigrationId => "20261228133625_AlinhaModeloAtual";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -34,9 +34,6 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.Property<Guid>("BarbeiroId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("ClienteId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTime>("CriadoEm")
@@ -60,15 +57,39 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(10, 2)
                     .HasColumnType("numeric(10,2)");
 
-                b.HasKey("Id");
+                b.Property<Guid>("VinculoId")
+                    .HasColumnType("uuid");
 
-                b.HasIndex("ClienteId");
+                b.HasKey("Id");
 
                 b.HasIndex("ServicoId");
 
                 b.HasIndex("BarbeiroId", "Inicio");
 
+                b.HasIndex("VinculoId", "Inicio");
+
                 b.ToTable("Agendamentos");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.Barbearia", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Nome")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("PrazoCancelamentoHoras")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ValidadeCreditoDias")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.ToTable("Barbearias");
             });
 
         modelBuilder.Entity("Navaja.Domain.Barbeiro", b =>
@@ -80,6 +101,9 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Ativo")
                     .HasColumnType("boolean");
 
+                b.Property<Guid>("BarbeariaId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("Nome")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -89,6 +113,8 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.HasKey("Id");
+
+                b.HasIndex("BarbeariaId");
 
                 b.ToTable("Barbeiros");
             });
@@ -106,6 +132,44 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ServicoId");
 
                 b.ToTable("BarbeiroServicos");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.BloqueioHorario", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("Ativo")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid>("BarbeariaId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("BarbeiroId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CriadoEm")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("Fim")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("Inicio")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Motivo")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BarbeariaId", "Inicio");
+
+                b.HasIndex("BarbeiroId", "Inicio");
+
+                b.ToTable("BloqueiosHorario");
             });
 
         modelBuilder.Entity("Navaja.Domain.Cliente", b =>
@@ -200,6 +264,34 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CodigosVerificacao");
             });
 
+        modelBuilder.Entity("Navaja.Domain.HistoricoVinculo", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("DataEvento")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Motivo")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("TipoEvento")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid>("VinculoId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("VinculoId", "DataEvento");
+
+                b.ToTable("HistoricosVinculos");
+            });
+
         modelBuilder.Entity("Navaja.Domain.HorarioTrabalho", b =>
             {
                 b.Property<Guid>("Id")
@@ -209,8 +301,10 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("BarbeiroId")
                     .HasColumnType("uuid");
 
-                b.Property<int>("DiaSemana")
-                    .HasColumnType("integer");
+                b.Property<string>("DiaSemana")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
                 b.Property<TimeOnly>("Fim")
                     .HasColumnType("time without time zone");
@@ -220,7 +314,7 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("BarbeiroId");
+                b.HasIndex("BarbeiroId", "DiaSemana");
 
                 b.ToTable("HorariosTrabalho");
             });
@@ -277,6 +371,9 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Ativo")
                     .HasColumnType("boolean");
 
+                b.Property<Guid>("BarbeariaId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("Descricao")
                     .HasColumnType("text");
 
@@ -294,7 +391,37 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("BarbeariaId");
+
                 b.ToTable("Servicos");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.Vinculo", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("Ativo")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid>("BarbeariaId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ClienteId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("DataVinculo")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BarbeariaId");
+
+                b.HasIndex("ClienteId", "BarbeariaId")
+                    .IsUnique();
+
+                b.ToTable("Vinculos");
             });
 
         modelBuilder.Entity("Navaja.Domain.Agendamento", b =>
@@ -302,26 +429,37 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Navaja.Domain.Barbeiro", "Barbeiro")
                     .WithMany()
                     .HasForeignKey("BarbeiroId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Navaja.Domain.Cliente", "Cliente")
-                    .WithMany()
-                    .HasForeignKey("ClienteId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("Navaja.Domain.Servico", "Servico")
                     .WithMany()
                     .HasForeignKey("ServicoId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Navaja.Domain.Vinculo", "Vinculo")
+                    .WithMany()
+                    .HasForeignKey("VinculoId")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Barbeiro");
 
-                b.Navigation("Cliente");
-
                 b.Navigation("Servico");
+
+                b.Navigation("Vinculo");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.Barbeiro", b =>
+            {
+                b.HasOne("Navaja.Domain.Barbearia", "Barbearia")
+                    .WithMany("Barbeiros")
+                    .HasForeignKey("BarbeariaId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Barbearia");
             });
 
         modelBuilder.Entity("Navaja.Domain.BarbeiroServico", b =>
@@ -343,6 +481,24 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Servico");
             });
 
+        modelBuilder.Entity("Navaja.Domain.BloqueioHorario", b =>
+            {
+                b.HasOne("Navaja.Domain.Barbearia", "Barbearia")
+                    .WithMany()
+                    .HasForeignKey("BarbeariaId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Navaja.Domain.Barbeiro", "Barbeiro")
+                    .WithMany()
+                    .HasForeignKey("BarbeiroId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Barbearia");
+
+                b.Navigation("Barbeiro");
+            });
+
         modelBuilder.Entity("Navaja.Domain.CodigoVerificacao", b =>
             {
                 b.HasOne("Navaja.Domain.Cliente", "Cliente")
@@ -354,12 +510,23 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Cliente");
             });
 
+        modelBuilder.Entity("Navaja.Domain.HistoricoVinculo", b =>
+            {
+                b.HasOne("Navaja.Domain.Vinculo", "Vinculo")
+                    .WithMany("Historicos")
+                    .HasForeignKey("VinculoId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Vinculo");
+            });
+
         modelBuilder.Entity("Navaja.Domain.HorarioTrabalho", b =>
             {
                 b.HasOne("Navaja.Domain.Barbeiro", "Barbeiro")
                     .WithMany("Horarios")
                     .HasForeignKey("BarbeiroId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Barbeiro");
@@ -376,9 +543,46 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Agendamento");
             });
 
+        modelBuilder.Entity("Navaja.Domain.Servico", b =>
+            {
+                b.HasOne("Navaja.Domain.Barbearia", "Barbearia")
+                    .WithMany("Servicos")
+                    .HasForeignKey("BarbeariaId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Barbearia");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.Vinculo", b =>
+            {
+                b.HasOne("Navaja.Domain.Barbearia", "Barbearia")
+                    .WithMany()
+                    .HasForeignKey("BarbeariaId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Navaja.Domain.Cliente", "Cliente")
+                    .WithMany()
+                    .HasForeignKey("ClienteId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Barbearia");
+
+                b.Navigation("Cliente");
+            });
+
         modelBuilder.Entity("Navaja.Domain.Agendamento", b =>
             {
                 b.Navigation("Pagamentos");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.Barbearia", b =>
+            {
+                b.Navigation("Barbeiros");
+
+                b.Navigation("Servicos");
             });
 
         modelBuilder.Entity("Navaja.Domain.Barbeiro", b =>
@@ -391,6 +595,11 @@ partial class NavajaDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Navaja.Domain.Servico", b =>
             {
                 b.Navigation("Barbeiros");
+            });
+
+        modelBuilder.Entity("Navaja.Domain.Vinculo", b =>
+            {
+                b.Navigation("Historicos");
             });
 #pragma warning restore 612, 618
     }

@@ -5,8 +5,8 @@ public class Agendamento
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
 
-    public Guid ClienteId { get; private set; }
-    public Cliente Cliente { get; private set; } = null!;
+    public Guid VinculoId { get; private set; }
+    public Vinculo Vinculo { get; private set; } = null!;
 
     public Guid BarbeiroId { get; private set; }
     public Barbeiro Barbeiro { get; private set; } = null!;
@@ -29,18 +29,36 @@ public class Agendamento
 
     private Agendamento() { }
 
+
     public Agendamento(
-        Guid clienteId,
-        Guid barbeiroId,
+        Vinculo vinculo,
+        Barbeiro barbeiro,
         Servico servico,
         DateTime inicio)
     {
-        if (clienteId == Guid.Empty)
-            throw new ArgumentException("Cliente inválido.");
+        // Validação do vínculo
+        if (vinculo is null)
+            throw new ArgumentNullException(nameof(vinculo));
 
-        if (barbeiroId == Guid.Empty)
+        if (vinculo.Id == Guid.Empty)
+            throw new ArgumentException("Vínculo inválido.");
+
+        if (!vinculo.Ativo)
+            throw new InvalidOperationException(
+                "Não é possível agendar com um vínculo inativo.");
+
+        // Validação do barbeiro
+        if (barbeiro is null)
+            throw new ArgumentNullException(nameof(barbeiro));
+
+        if (barbeiro.Id == Guid.Empty)
             throw new ArgumentException("Barbeiro inválido.");
 
+        if (!barbeiro.Ativo)
+            throw new InvalidOperationException(
+                "Não é possível agendar com um barbeiro inativo.");
+
+        // Validação do serviço
         if (servico is null)
             throw new ArgumentNullException(nameof(servico));
 
@@ -59,6 +77,16 @@ public class Agendamento
             throw new ArgumentException(
                 "O preço do serviço não pode ser negativo.");
 
+        // Validação da barbearia
+        if (barbeiro.BarbeariaId != vinculo.BarbeariaId)
+            throw new InvalidOperationException(
+                "O barbeiro não pertence à barbearia do vínculo.");
+
+        if (servico.BarbeariaId != vinculo.BarbeariaId)
+            throw new InvalidOperationException(
+                "O serviço não pertence à barbearia do vínculo.");
+
+        // Validação da data
         if (inicio.Kind != DateTimeKind.Utc)
             throw new ArgumentException(
                 "A data de início deve estar em UTC.");
@@ -67,10 +95,14 @@ public class Agendamento
             throw new ArgumentException(
                 "O agendamento deve ser realizado para uma data futura.");
 
-        ClienteId = clienteId;
-        BarbeiroId = barbeiroId;
-        ServicoId = servico.Id;
+        // Atribuição das propriedades
+        VinculoId = vinculo.Id;
+        Vinculo = vinculo;
 
+        BarbeiroId = barbeiro.Id;
+        Barbeiro = barbeiro;
+
+        ServicoId = servico.Id;
         Servico = servico;
 
         Inicio = inicio;
@@ -78,6 +110,7 @@ public class Agendamento
 
         ValorTotal = servico.Preco;
     }
+
 
     public void Confirmar()
     {

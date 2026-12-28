@@ -14,11 +14,23 @@ public class Barbeiro
     public List<BarbeiroServico> Servicos { get; private set; } = [];
 
     public List<HorarioTrabalho> Horarios { get; private set; } = [];
+    public Guid BarbeariaId { get; private set; }
+
+    public Barbearia Barbearia { get; private set; } = null!;
+
 
     private Barbeiro() { }
 
-    public Barbeiro(string nome, string? telefone = null)
+    public Barbeiro(
+     string nome,
+     Guid barbeariaId,
+     string? telefone = null)
     {
+        if (barbeariaId == Guid.Empty)
+            throw new ArgumentException("A barbearia é obrigatória.");
+
+        BarbeariaId = barbeariaId;
+
         AlterarNome(nome);
         AlterarTelefone(telefone);
     }

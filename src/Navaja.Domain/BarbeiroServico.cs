@@ -1,4 +1,5 @@
 
+
 namespace Navaja.Domain;
 
 public class BarbeiroServico
@@ -29,6 +30,10 @@ public class BarbeiroServico
             throw new InvalidOperationException(
                 "Não é possível associar um serviço inativo.");
 
+        if (barbeiro.BarbeariaId != servico.BarbeariaId)
+            throw new InvalidOperationException(
+                "O barbeiro e o serviço devem pertencer à mesma barbearia.");
+
         BarbeiroId = barbeiro.Id;
         Barbeiro = barbeiro;
 
@@ -36,3 +41,4 @@ public class BarbeiroServico
         Servico = servico;
     }
 }
+

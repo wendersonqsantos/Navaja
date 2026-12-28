@@ -16,15 +16,24 @@ public class Servico
     public bool Ativo { get; private set; } = true;
 
     public List<BarbeiroServico> Barbeiros { get; private set; } = [];
+    public Guid BarbeariaId { get; private set; }
+
+    public Barbearia Barbearia { get; private set; } = null!;
 
     private Servico() { }
 
     public Servico(
-        string nome,
-        decimal preco,
-        int duracaoMinutos,
-        string? descricao = null)
+    string nome,
+    decimal preco,
+    int duracaoMinutos,
+    Guid barbeariaId,
+    string? descricao = null)
     {
+        if (barbeariaId == Guid.Empty)
+            throw new ArgumentException("A barbearia é obrigatória.");
+
+        BarbeariaId = barbeariaId;
+
         AlterarNome(nome);
         AlterarPreco(preco);
         AlterarDuracao(duracaoMinutos);
