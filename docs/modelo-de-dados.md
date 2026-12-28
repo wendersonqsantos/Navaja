@@ -2,6 +2,8 @@
 
 Mapa do modelo de dados do Navaja com todas as decisões de negócio tomadas até aqui. Os diagramas usam Mermaid, que o GitHub renderiza automaticamente.
 
+> **Atualização de 21/12/2026:** entra o **HistoricoVinculo**, desenho de Wenderson já presente no código (commit `8a244fa`), pensado para a inatividade do cliente sem perder o que já se tem. A estrutura atual do código, mesmo fugindo um pouco do desenho inicial, foi pensada para atender demandas futuras; esta versão registra as relações novas sem mudar as regras já decididas.
+
 ## Decisões de modelagem
 
 | Tema | Decisão |
@@ -13,6 +15,7 @@ Mapa do modelo de dados do Navaja com todas as decisões de negócio tomadas at�
 | CPF | Fora do modelo. Se o Mercado Pago pedir, ele coleta no formulário dele. |
 | Barbearia | Dona de barbeiros, serviços, horários e agendamentos. |
 | Vínculo | Relação cliente-barbearia; guarda o histórico daquela barbearia. O agendamento aponta para o vínculo, não para o cliente. |
+| Histórico do vínculo | O `HistoricoVinculo` preserva o histórico do vínculo durante a inatividade do cliente — visitas, fidelidade e crédito não se perdem se ele ficar um tempo sem frequentar a barbearia e depois voltar. |
 | Barbeiro | Pertence a uma única barbearia, por enquanto. |
 | Serviço e preço | Cardápio próprio de cada barbearia, sem catálogo compartilhado. |
 | Sinal | Cobrado por agendamento (Mercado Pago, Pix e cartão). |
@@ -32,6 +35,7 @@ Mapa do modelo de dados do Navaja com todas as decisões de negócio tomadas at�
 - Saldo de crédito e de fidelidade é a soma dos movimentos (registro imutável), nunca um número editado à mão.
 - Ao usar crédito, o sistema consome primeiro o que vence antes.
 - Cada barbearia enxerga somente os vínculos dela. O cliente enxerga tudo na sua carteira.
+- Cliente inativo não perde o que já tem: o histórico do vínculo (visitas, fidelidade e crédito) fica preservado no `HistoricoVinculo` durante a inatividade.
 
 ## 1. Cliente global e acesso
 
@@ -41,6 +45,7 @@ erDiagram
   CLIENTE ||--o{ CODIGO_VERIFICACAO : recebe
   CLIENTE ||--o{ VINCULO : tem
   BARBEARIA ||--o{ VINCULO : atende
+  VINCULO ||--o{ HISTORICO_VINCULO : preserva
   CLIENTE {
     guid id PK
     string telefone UK
@@ -66,9 +71,17 @@ erDiagram
     guid barbearia_id FK
     string preferencias
   }
+  HISTORICO_VINCULO {
+    guid id PK
+    guid vinculo_id FK
+    string estado
+    datetime inicio_inatividade
+    datetime fim_inatividade
+    string resumo_preservado
+  }
   BARBEARIA {
     guid id PK
-    string nome
+    guid nome
     int prazo_cancelamento_horas
     int validade_credito_dias
   }
@@ -80,6 +93,7 @@ Observações:
 - O par (`cliente_id`, `barbearia_id`) é único em `VINCULO`.
 - `provedor` + `id_externo` são únicos em `LOGIN_EXTERNO`.
 - Visitas e serviços usados do vínculo são calculados a partir dos agendamentos, não guardados.
+- `HISTORICO_VINCULO` é desenho de Wenderson para a inatividade do cliente: quando o vínculo fica inativo, o histórico daquele relacionamento fica preservado (visitas, fidelidade e crédito), para o cliente não perder o que já tem se voltar. Campos mínimos propostos: `vinculo_id`, `estado` do vínculo no período, `inicio_inatividade`/`fim_inatividade` e `resumo_preservado` do que foi mantido. O que conta como inatividade, quando o registro é criado e o formato exato do resumo ficam **a definir por Wenderson**.
 
 ## 2. Operação da barbearia e agenda
 
@@ -177,11 +191,11 @@ Observações:
 
 ```mermaid
 erDiagram
-  BARBEARIA ||--o| REGRA_FIDELIDADE : define
+  BARBEARIA ||--o{ REGRA_FIDELIDADE : define
   SERVICO ||--o{ REGRA_FIDELIDADE : premia
   VINCULO ||--|| CARTAO_FIDELIDADE : possui
   CARTAO_FIDELIDADE ||--o{ MOVIMENTO_FIDELIDADE : registra
-  AGENDAMENTO ||--o| MOVIMENTO_FIDELIDADE : gera
+  AGENDAMENTO ||--o{ MOVIMENTO_FIDELIDADE : gera
   VINCULO ||--o{ MOVIMENTO_CREDITO : acumula
   AGENDAMENTO ||--o{ MOVIMENTO_CREDITO : origina
   AGENDAMENTO ||--o{ MOVIMENTO_CREDITO : consome
@@ -247,10 +261,12 @@ A carteira não é uma tabela: é uma consulta que reúne, para um cliente, todo
 
 ## Situação em relação ao código
 
-Com base no que foi montado até aqui, confira com o código atual:
+Atualizado em 21/12/2026, após o commit `8a244fa` (“Implementa estrutura de barbearias, vínculos e bloqueios de horário”). A estrutura desse commit foi pensada para atender demandas futuras, mesmo onde foge um pouco do desenho inicial; divergências entre código e documento são registradas aqui como decisão, e o documento é que se atualiza.
 
 | Situação | Entidades |
 |---|---|
 | Já existem | Servico, Barbeiro, BarbeiroServico, HorarioTrabalho, Cliente, Agendamento, Pagamento, CodigoVerificacao, CanalVerificacao |
+| Implementada no commit `8a244fa` | Barbearia — nome obrigatório, `PrazoCancelamentoHoras = 24` e `ValidadeCreditoDias = 60` configuráveis, com validações no domínio. Ainda sem persistência (DbSet/migration) e sem endpoints |
+| Esqueleto no código | Vinculo, BloqueioHorario e HistoricoVinculo — classes criadas na estrutura, ainda sem campos, validações e persistência. O HistoricoVinculo fica: é o desenho para preservar o histórico na inatividade do cliente |
 | Ajustar | Cliente (telefone e e-mail únicos, e-mail verificado), Barbeiro e Servico (`BarbeariaId`), Agendamento (`VinculoId`, `RecorrenciaId`) |
-| Criar | Barbearia, Vinculo, LoginExterno, BloqueioHorario, Recorrencia, RegraFidelidade, CartaoFidelidade, MovimentoFidelidade, MovimentoCredito |
+| Criar | LoginExterno, Recorrencia, RegraFidelidade, CartaoFidelidade, MovimentoFidelidade, MovimentoCredito |
